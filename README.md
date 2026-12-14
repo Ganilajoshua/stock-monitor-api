@@ -1,3 +1,49 @@
+# stock-monitor-api
+
+Laravel API for the Philippine-first stock monitoring application. Instruments, prices, and trades in the demo database are illustrative sample data.
+
+## Requirements
+
+- PHP 8.3 or later
+- Composer 2
+
+## Run locally
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+The API is available at `http://127.0.0.1:8000`. The default local configuration uses SQLite. Run the tests with `php artisan test`.
+
+## API endpoints
+
+- `GET /api/v1/dashboard` returns the seeded portfolio, positions, recent trades, and sample-price notice.
+- `GET /api/v1/markets` returns configured markets and instruments.
+- `POST /api/v1/trades` records a manual trade after validating currency, quantity, and sellable position.
+
+Example request:
+
+```json
+{
+	"portfolio_id": 1,
+	"instrument_id": 1,
+	"side": "BUY",
+	"quantity": "25",
+	"price": "150.25",
+	"fees": "5",
+	"traded_at": "2026-12-14T02:00:00Z"
+}
+```
+
+## Prototype limits
+
+- API routes are unauthenticated and must not be exposed publicly.
+- Sample prices are not live quotes. Connect a licensed market-data provider before using or redistributing market data.
+- FX conversion, dividends, corporate actions, broker connections, and order execution are not implemented.
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
