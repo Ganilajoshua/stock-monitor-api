@@ -36,6 +36,9 @@ class PortfolioDemoSeeder extends Seeder
             ['market' => $pse, 'symbol' => 'SMPH', 'name' => 'SM Prime Holdings, Inc.', 'sector' => 'Property', 'price' => '31.70'],
             ['market' => $pse, 'symbol' => 'JFC', 'name' => 'Jollibee Foods Corporation', 'sector' => 'Consumer', 'price' => '252.40'],
             ['market' => $pse, 'symbol' => 'AC', 'name' => 'Ayala Corporation', 'sector' => 'Conglomerates', 'price' => '572.00'],
+            ['market' => $pse, 'symbol' => 'ALI', 'name' => 'Ayala Land, Inc.', 'sector' => 'Property', 'price' => '27.15'],
+            ['market' => $pse, 'symbol' => 'GLO', 'name' => 'Globe Telecom, Inc.', 'sector' => 'Telecommunications', 'price' => '2184.00'],
+            ['market' => $pse, 'symbol' => 'URC', 'name' => 'Universal Robina Corporation', 'sector' => 'Consumer', 'price' => '91.80'],
             ['market' => $nyse, 'symbol' => 'MSFT', 'name' => 'Microsoft Corporation', 'sector' => 'Technology', 'price' => null],
         ])->map(function (array $entry): Instrument {
             $instrument = Instrument::query()->updateOrCreate(
@@ -50,14 +53,23 @@ class PortfolioDemoSeeder extends Seeder
             );
 
             if ($entry['price'] !== null) {
-                PriceObservation::query()->firstOrCreate([
-                    'instrument_id' => $instrument->id,
-                    'provider' => 'sample-fixture',
-                    'observed_at' => now()->startOfDay(),
-                ], [
-                    'price' => $entry['price'],
-                    'currency' => $entry['market']->currency_code,
-                ]);
+                $latestPrice = (float) $entry['price'];
+
+                for ($daysAgo = 364; $daysAgo >= 0; $daysAgo--) {
+                    $progress = (364 - $daysAgo) / 364;
+                    $trend = $latestPrice * (0.94 + (0.06 * $progress));
+                    $samplePrice = number_format($trend, 2, '.', '');
+                    $observedAt = now()->setTimezone('Asia/Manila')->startOfDay()->subDays($daysAgo);
+
+                    PriceObservation::query()->updateOrCreate([
+                        'instrument_id' => $instrument->id,
+                        'provider' => 'sample-fixture',
+                        'observed_at' => $observedAt,
+                    ], [
+                        'price' => $samplePrice,
+                        'currency' => $entry['market']->currency_code,
+                    ]);
+                }
             }
 
             return $instrument;
